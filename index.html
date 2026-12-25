@@ -5,164 +5,545 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AutoLegends | The Art of Motoring</title>
+<meta name="description" content="Discover exceptional classic and modern automobiles from around the world.">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-body{background:#f3efe6;color:#24221e;font-family:Georgia,serif}
-header{background:#171916;color:#eee7d8;padding:22px 7%;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:15px}
-.logo{font-size:27px;letter-spacing:3px;color:#c5a46d}
-.logo small{display:block;font-size:10px;letter-spacing:5px;color:#ddd}
-nav a{color:#eee7d8;text-decoration:none;margin-left:20px;font-size:14px}
-.hero{min-height:470px;background:linear-gradient(90deg,rgba(0,0,0,.8),rgba(0,0,0,.15)),url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1800') center/cover;display:flex;align-items:center;padding:65px 9%;color:white}
-.hero h1{font-size:clamp(38px,6vw,72px);max-width:650px;font-weight:normal}
-.hero p{margin:22px 0;color:#e5ddcd;font-size:18px}
-.btn{background:#b18b52;color:#fff;padding:14px 24px;border:0;cursor:pointer;font-family:inherit;font-size:15px;text-decoration:none;display:inline-block}
-section{padding:65px 7%}
-.heading{text-align:center;margin-bottom:35px}
-.heading small{color:#a27c48;letter-spacing:4px}
-.heading h2{font-size:36px;font-weight:normal;margin-top:10px}
-.filters{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-bottom:30px}
-input,select,textarea{padding:13px;border:1px solid #d5cbb9;background:#fff;font-family:inherit;min-width:150px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:25px}
-.car{background:white;border:1px solid #e3dccf}
-.car img{width:100%;height:195px;object-fit:cover}
-.car-info{padding:20px}
-.car-info small{color:#a17c49;letter-spacing:2px}
-.car-info h3{font-size:22px;font-weight:normal;margin:9px 0}
-.details{color:#777;font:13px Arial;margin:12px 0}
-.price{font-size:21px;color:#98703e}
-footer{background:#171916;color:#eee7d8;padding:45px 7%;text-align:center}
-footer p{margin-top:12px;color:#b9b2a5}
-#publish{background:#e8e0d1}
-form{max-width:650px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:13px}
-form input,form select,form textarea{width:100%;min-width:0}
-form textarea{grid-column:span 2}
-form button{grid-column:span 2}
-#message{text-align:center;margin-top:15px;color:#527044}
+:root{
+  --bg:#10100f;--panel:#191816;--gold:#c5a15b;
+  --gold2:#e1c17d;--cream:#f1eadb;--muted:#a59d8e;
+  --line:#39342a;--red:#a84b42;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--cream);
+font-family:Georgia,'Times New Roman',serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+header{background:#0b0b0a;border-bottom:1px solid var(--line);
+padding:20px 6%;display:flex;align-items:center;
+justify-content:space-between;gap:20px;flex-wrap:wrap}
+.logo{font-size:27px;letter-spacing:3px;color:var(--gold)}
+.logo small{display:block;font-size:10px;letter-spacing:5px;color:var(--muted);margin-top:5px}
+nav{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+nav button,.btn{background:transparent;color:var(--gold2);
+border:1px solid var(--gold);padding:11px 17px}
+nav button:hover,.btn:hover{background:var(--gold);color:#111}
+.hero{min-height:430px;display:flex;align-items:center;
+justify-content:center;text-align:center;padding:65px 20px;
+background:linear-gradient(90deg,rgba(0,0,0,.88),rgba(0,0,0,.35)),
+url('https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1800&q=85') center/cover}
+.hero h1{font-size:clamp(38px,7vw,76px);font-weight:normal;
+letter-spacing:4px;margin:0 0 15px}
+.hero p{color:#ddd;font-size:18px;letter-spacing:2px}
+.gold{color:var(--gold)}
+.section{max-width:1250px;margin:55px auto;padding:0 22px}
+.section-title{text-align:center;margin-bottom:32px}
+.section-title h2{font-size:32px;font-weight:normal;letter-spacing:3px}
+.section-title p{color:var(--muted)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+gap:12px;margin-bottom:30px}
+input,select,textarea{width:100%;padding:13px;
+background:#111;border:1px solid var(--line);color:var(--cream);
+border-radius:2px}
+textarea{min-height:110px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:1px solid var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.car{background:var(--panel);border:1px solid var(--line);overflow:hidden}
+.car img{width:100%;height:205px;object-fit:cover;background:#222}
+.car-content{padding:19px}
+.car h3{font-size:22px;font-weight:normal;margin:0 0 9px}
+.meta{color:var(--muted);font-size:14px;line-height:1.8}
+.price{color:var(--gold2);font-size:22px;margin-top:12px}
+.tag{display:inline-block;border:1px solid var(--gold);
+color:var(--gold);padding:4px 8px;font-size:11px;letter-spacing:1px;margin-top:10px}
+.empty{text-align:center;color:var(--muted);padding:45px}
+.panel{background:var(--panel);border:1px solid var(--line);
+padding:25px;margin-bottom:25px}
+.panel h3{font-weight:normal;color:var(--gold2);letter-spacing:2px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:7px}
+.field.full{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.primary{background:var(--gold);color:#111;border:1px solid var(--gold);padding:12px 20px}
+.danger{background:transparent;border:1px solid var(--red);color:#e6a49c;padding:10px 15px}
+.success{background:transparent;border:1px solid #6b9b70;color:#a8d4a9;padding:10px 15px}
+.notice{padding:13px;border:1px solid var(--line);color:var(--muted);margin:15px 0;line-height:1.6}
+.status{color:var(--gold);font-size:12px;letter-spacing:1px}
+.hidden{display:none!important}
+footer{text-align:center;padding:45px 20px;border-top:1px solid var(--line);
+color:var(--muted);margin-top:65px;line-height:2}
+#message{position:sticky;top:0;z-index:5;background:#29251d;
+color:var(--gold2);padding:12px 20px;text-align:center;display:none}
+.admin-row{border:1px solid var(--line);padding:17px;margin:14px 0;
+display:grid;grid-template-columns:120px 1fr;gap:17px}
+.admin-row img{width:120px;height:95px;object-fit:cover}
+.account{font-size:13px;color:var(--muted)}
 @media(max-width:600px){
- header{justify-content:center;text-align:center}
- nav a{margin:7px}
- form{grid-template-columns:1fr}
- form textarea,form button{grid-column:span 1}
+ header{padding:17px 5%}
+ .form-grid{grid-template-columns:1fr}
+ .field.full{grid-column:auto}
+ .admin-row{grid-template-columns:1fr}
+ .admin-row img{width:100%;height:180px}
 }
 </style>
 </head>
 <body>
 
+<div id="message"></div>
+
 <header>
-<div class="logo">AUTOLEGENDS<small>THE ART OF MOTORING</small></div>
-<nav>
-<a href="#home">Home</a>
-<a href="#cars">Cars</a>
-<a href="#publish">Sell your car</a>
-</nav>
+  <div class="logo">AUTOLEGENDS
+    <small>THE ART OF MOTORING</small>
+  </div>
+  <nav>
+    <button onclick="goTo('cars')">Collection</button>
+    <button onclick="goTo('sell')">Sell a Car</button>
+    <button id="adminNav" class="hidden" onclick="goTo('admin')">Administration</button>
+    <button id="loginNav" onclick="goTo('account')">Sign In</button>
+    <button id="logoutNav" class="hidden" onclick="logout()">Sign Out</button>
+  </nav>
 </header>
 
-<div class="hero" id="home">
-<div>
-<small style="letter-spacing:5px;color:#d4b27c">A WORLD OF AUTOMOTIVE EXCELLENCE</small>
-<h1>Every Car Has a Story.</h1>
-<p>Discover timeless classics and extraordinary modern cars.</p>
-<a class="btn" href="#cars">Explore Collection</a>
-</div>
-</div>
-
-<section id="cars">
-<div class="heading">
-<small>THE COLLECTION</small>
-<h2>Discover Exceptional Cars</h2>
-</div>
-
-<div class="filters">
-<input id="search" placeholder="Search make or model..." oninput="renderCars()">
-<select id="type" onchange="renderCars()">
-<option value="all">All automobiles</option>
-<option value="Classic">Classic cars</option>
-<option value="Modern">Modern cars</option>
-</select>
-<select id="sort" onchange="renderCars()">
-<option value="default">Sort by</option>
-<option value="low">Price: Low to High</option>
-<option value="high">Price: High to Low</option>
-</select>
-</div>
-<div class="grid" id="carGrid"></div>
+<section class="hero">
+  <div>
+    <h1>THE ART OF <span class="gold">MOTORING</span></h1>
+    <p>A WORLDWIDE COLLECTION OF EXCEPTIONAL AUTOMOBILES</p>
+    <button class="primary" onclick="goTo('cars')">DISCOVER THE COLLECTION</button>
+  </div>
 </section>
 
-<section id="publish">
-<div class="heading">
-<small>JOIN OUR COMMUNITY</small>
-<h2>Sell Your Automobile</h2>
-<p style="margin-top:12px">Give your automobile the showcase it deserves.</p>
-</div>
+<section class="section" id="cars">
+  <div class="section-title">
+    <h2>THE <span class="gold">COLLECTION</span></h2>
+    <p>Discover remarkable automobiles from around the world.</p>
+  </div>
+  <div class="filters">
+    <input id="search" placeholder="Search make or model..." oninput="renderCars()">
+    <select id="categoryFilter" onchange="renderCars()">
+      <option value="">All categories</option>
+      <option value="Classic">Classic cars</option>
+      <option value="Modern">Modern cars</option>
+    </select>
+    <input id="countryFilter" placeholder="Filter by country..." oninput="renderCars()">
+    <select id="sortFilter" onchange="renderCars()">
+      <option value="newest">Newest listings</option>
+      <option value="price-low">Price: low to high</option>
+      <option value="price-high">Price: high to low</option>
+      <option value="year">Year</option>
+    </select>
+  </div>
+  <div id="carGrid" class="grid">
+    <div class="empty">Loading collection...</div>
+  </div>
+</section>
 
-<form id="carForm">
-<input id="make" placeholder="Make (e.g. Mercedes-Benz)" required>
-<input id="model" placeholder="Model (e.g. 280 SL)" required>
-<input id="year" type="number" placeholder="Year" required>
-<input id="price" type="number" placeholder="Price (EUR)" required>
-<select id="category">
-<option>Classic</option>
-<option>Modern</option>
-</select>
-<input id="country" placeholder="Country" required>
-<input id="photo" type="url" placeholder="Photo URL" style="grid-column:span 2">
-<textarea id="description" placeholder="Tell us the story of your car..." rows="4"></textarea>
-<button class="btn" type="submit">Publish Listing</button>
-</form>
-<p id="message"></p>
+<section class="section hidden" id="account">
+  <div class="section-title">
+    <h2>YOUR <span class="gold">ACCOUNT</span></h2>
+    <p>Join the AutoLegends community.</p>
+  </div>
+  <div class="panel" style="max-width:550px;margin:auto">
+    <div class="field">
+      <label>Email address</label>
+      <input id="authEmail" type="email" placeholder="you@example.com">
+    </div>
+    <div class="field" style="margin-top:14px">
+      <label>Password</label>
+      <input id="authPassword" type="password" placeholder="Your password">
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="signIn()">Sign In</button>
+      <button class="btn" onclick="signUp()">Create Account</button>
+    </div>
+    <div class="notice">New accounts may need to confirm their email address before signing in. Check your inbox.</div>
+  </div>
+</section>
+
+<section class="section hidden" id="sell">
+  <div class="section-title">
+    <h2>SELL YOUR <span class="gold">AUTOMOBILE</span></h2>
+    <p>Present your vehicle to enthusiasts around the world.</p>
+  </div>
+  <div class="panel">
+    <div id="sellLoginNotice" class="notice">
+      Please sign in or create an account before submitting a listing.
+      <button class="btn" onclick="goTo('account')">Sign In / Register</button>
+    </div>
+    <form id="carForm" class="hidden">
+      <div class="form-grid">
+        <div class="field">
+          <label>Make *</label>
+          <input id="make" required placeholder="Mercedes-Benz">
+        </div>
+        <div class="field">
+          <label>Model *</label>
+          <input id="model" required placeholder="280 SL">
+        </div>
+        <div class="field">
+          <label>Year *</label>
+          <input id="year" type="number" min="1886" max="2027" required>
+        </div>
+        <div class="field">
+          <label>Price *</label>
+          <input id="price" type="number" min="0" step="0.01" required>
+        </div>
+        <div class="field">
+          <label>Currency *</label>
+          <select id="currency">
+            <option>EUR</option><option>USD</option><option>GBP</option>
+            <option>CHF</option><option>RON</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Country *</label>
+          <input id="country" required placeholder="Germany">
+        </div>
+        <div class="field">
+          <label>Mileage (km)</label>
+          <input id="mileage" type="number" min="0" placeholder="85000">
+        </div>
+        <div class="field">
+          <label>Category *</label>
+          <select id="category" required>
+            <option value="Classic">Classic</option>
+            <option value="Modern">Modern</option>
+          </select>
+        </div>
+        <div class="field full">
+          <label>Description</label>
+          <textarea id="description" placeholder="Tell us about the vehicle, its history and condition..."></textarea>
+        </div>
+        <div class="field full">
+          <label>Vehicle photographs (maximum 8)</label>
+          <input id="photos" type="file" accept="image/*" multiple>
+        </div>
+      </div>
+      <div class="notice">Your listing will be reviewed by the AutoLegends administrator before becoming publicly visible.</div>
+      <button class="primary" id="submitCar" type="submit">SUBMIT FOR APPROVAL</button>
+    </form>
+  </div>
+</section>
+
+<section class="section hidden" id="admin">
+  <div class="section-title">
+    <h2>ADMINISTRATION <span class="gold">PANEL</span></h2>
+    <p>Review and manage submitted automobiles.</p>
+  </div>
+  <div class="panel">
+    <h3>PENDING LISTINGS</h3>
+    <div id="pendingListings">Loading...</div>
+  </div>
+  <div class="panel">
+    <h3>RECENTLY PUBLISHED</h3>
+    <div id="publishedListings">Loading...</div>
+  </div>
 </section>
 
 <footer>
-<div class="logo">AUTOLEGENDS</div>
-<p>The world is full of cars. We celebrate the exceptional ones.</p>
-<p>© 2026 AutoLegends. All rights reserved.</p>
+  <div class="logo">AUTOLEGENDS</div>
+  <div>THE ART OF MOTORING</div>
+  <div>© 2026 AutoLegends. A world of exceptional automobiles.</div>
 </footer>
 
 <script>
-const cars=[
-{make:"Mercedes-Benz",model:"280 SL Pagoda",year:1968,price:85000,type:"Classic",country:"Germany",photo:"https://images.unsplash.com/photo-1563720223185-11003d516935?w=900"},
-{make:"Ford",model:"Mustang Fastback",year:1967,price:72000,type:"Classic",country:"USA",photo:"https://images.unsplash.com/photo-1584345604476-8ec5e12e42dd?w=900"},
-{make:"Porsche",model:"911 Carrera",year:2023,price:125000,type:"Modern",country:"Germany",photo:"https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900"},
-{make:"Jaguar",model:"E-Type",year:1965,price:110000,type:"Classic",country:"United Kingdom",photo:"https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?w=900"},
-{make:"Ferrari",model:"F8 Tributo",year:2022,price:265000,type:"Modern",country:"Italy",photo:"https://images.unsplash.com/photo-1592198084033-aade902d1aae?w=900"},
-{make:"BMW",model:"M4 Competition",year:2024,price:98000,type:"Modern",country:"Germany",photo:"https://images.unsplash.com/photo-1555215695-3004980ad54e?w=900"}
-];
+const SUPABASE_URL = 'https://lhsnkiguotrjyvyfgbnh.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_HcjHl_EzNVNm9AvkfwDqFg_JxzMczZg';
 
-function renderCars(){
-let q=document.getElementById("search").value.toLowerCase();
-let t=document.getElementById("type").value;
-let s=document.getElementById("sort").value;
-let list=cars.filter(c=>(c.make+" "+c.model).toLowerCase().includes(q)&&(t==="all"||c.type===t));
-if(s==="low")list.sort((a,b)=>a.price-b.price);
-if(s==="high")list.sort((a,b)=>b.price-a.price);
-document.getElementById("carGrid").innerHTML=list.map(c=>`
-<div class="car">
-<img src="${safe(c.photo)}" alt="${safe(c.make)} ${safe(c.model)}">
-<div class="car-info">
-<small>${safe(c.type)} • ${c.year}</small>
-<h3>${safe(c.make)} ${safe(c.model)}</h3>
-<div class="details">${safe(c.country)} · ${c.year}</div>
-<div class="price">€${c.price.toLocaleString("en-US")}</div>
-</div></div>`).join("")||"<p>No cars found.</p>";
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let currentUser = null;
+let isAdmin = false;
+let cars = [];
+
+function message(text) {
+  const box = document.getElementById('message');
+  box.textContent = text;
+  box.style.display = 'block';
+  window.scrollTo({top:0,behavior:'smooth'});
+  setTimeout(() => box.style.display='none', 6000);
 }
-function safe(s){
-return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function safe(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  })[c]);
 }
-document.getElementById("carForm").addEventListener("submit",e=>{
-e.preventDefault();
-let c={
-make:make.value,model:model.value,year:Number(year.value),
-price:Number(price.value),type:category.value,
-country:country.value,
-photo:photo.value||"https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?w=900"
-};
-cars.unshift(c);
-renderCars();
-e.target.reset();
-document.getElementById("message").textContent="Your demo listing has been added!";
-document.getElementById("cars").scrollIntoView({behavior:"smooth"});
+
+function goTo(id) {
+  ['cars','account','sell','admin'].forEach(section => {
+    document.getElementById(section).classList.toggle('hidden',section!==id);
+  });
+  if(id==='admin') loadAdmin();
+  if(id==='sell') updateSellForm();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+async function checkSession() {
+  const {data} = await db.auth.getSession();
+  currentUser = data.session?.user || null;
+  await checkAdmin();
+  updateNavigation();
+}
+
+async function checkAdmin() {
+  isAdmin = false;
+  if(!currentUser) return;
+  const {data,error} = await db.from('admin_users')
+    .select('user_id')
+    .eq('user_id',currentUser.id)
+    .maybeSingle();
+  if(!error && data) isAdmin = true;
+}
+
+function updateNavigation() {
+  document.getElementById('loginNav').classList.toggle('hidden',!!currentUser);
+  document.getElementById('logoutNav').classList.toggle('hidden',!currentUser);
+  document.getElementById('adminNav').classList.toggle('hidden',!isAdmin);
+  updateSellForm();
+}
+
+function updateSellForm() {
+  document.getElementById('carForm').classList.toggle('hidden',!currentUser);
+  document.getElementById('sellLoginNotice').classList.toggle('hidden',!!currentUser);
+}
+
+async function signUp() {
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPassword').value;
+  if(!email || password.length<8) {
+    message('Enter a valid email and a password of at least 8 characters.');
+    return;
+  }
+  const {error}=await db.auth.signUp({
+    email,password,
+    options:{emailRedirectTo:location.origin+location.pathname}
+  });
+  if(error) return message(error.message);
+  message('Registration submitted. Check your email to confirm your account.');
+}
+
+async function signIn() {
+  const email=document.getElementById('authEmail').value.trim();
+  const password=document.getElementById('authPassword').value;
+  const {error}=await db.auth.signInWithPassword({email,password});
+  if(error) return message(error.message);
+  await checkSession();
+  message('Welcome to AutoLegends.');
+  goTo('cars');
+}
+
+async function logout() {
+  const {error}=await db.auth.signOut();
+  if(error) return message(error.message);
+  currentUser=null;
+  isAdmin=false;
+  updateNavigation();
+  goTo('cars');
+  message('You have signed out.');
+}
+
+async function loadCars() {
+  const {data,error}=await db.from('car_listings')
+    .select('*')
+    .order('created_at',{ascending:false});
+  if(error) {
+    document.getElementById('carGrid').innerHTML=
+      '<div class="empty">Unable to load listings. Please refresh the page.</div>';
+    return;
+  }
+  cars=data||[];
+  renderCars();
+}
+
+function renderCars() {
+  const search=document.getElementById('search').value.toLowerCase();
+  const category=document.getElementById('categoryFilter').value;
+  const country=document.getElementById('countryFilter').value.toLowerCase();
+  const sort=document.getElementById('sortFilter').value;
+
+  let filtered=cars.filter(car=>
+    (car.status==='published' || (currentUser && car.owner_id===currentUser.id))
+    && (!search || (car.make+' '+car.model).toLowerCase().includes(search))
+    && (!category || car.category===category)
+    && (!country || (car.country||'').toLowerCase().includes(country))
+  );
+
+  if(sort==='price-low') filtered.sort((a,b)=>Number(a.price)-Number(b.price));
+  if(sort==='price-high') filtered.sort((a,b)=>Number(b.price)-Number(a.price));
+  if(sort==='year') filtered.sort((a,b)=>b.year-a.year);
+
+  const grid=document.getElementById('carGrid');
+  if(!filtered.length) {
+    grid.innerHTML='<div class="empty">No automobiles found. Be the first to submit a listing.</div>';
+    return;
+  }
+
+  grid.innerHTML=filtered.map(car=>{
+    const images=Array.isArray(car.image_urls)?car.image_urls:[];
+    const image=images[0]||'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=900&q=80';
+    return `
+    <article class="car">
+      <img src="${safe(image)}" alt="${safe(car.make)} ${safe(car.model)}" loading="lazy">
+      <div class="car-content">
+        <h3>${safe(car.make)} ${safe(car.model)}</h3>
+        <div class="meta">${safe(car.year)} · ${safe(car.country)}<br>
+        ${car.mileage!=null?safe(Number(car.mileage).toLocaleString())+' km':''}</div>
+        <span class="tag">${safe(car.category)}</span>
+        ${car.status==='pending'?'<div class="status">AWAITING ADMIN APPROVAL</div>':''}
+        <div class="price">${safe(Number(car.price).toLocaleString())} ${safe(car.currency)}</div>
+        ${car.description?`<p class="meta">${safe(car.description)}</p>`:''}
+        ${images.length>1?`<div class="meta">${images.length} photographs</div>`:''}
+      </div>
+    </article>`;
+  }).join('');
+}
+
+async function submitCar(event) {
+  event.preventDefault();
+  if(!currentUser) return message('Please sign in first.');
+
+  const button=document.getElementById('submitCar');
+  button.disabled=true;
+  button.textContent='SUBMITTING...';
+
+  try {
+    const files=Array.from(document.getElementById('photos').files);
+    if(files.length>8) throw new Error('You can upload a maximum of 8 photographs.');
+    for(const file of files) {
+      if(!file.type.startsWith('image/')) throw new Error('Please select image files only.');
+      if(file.size>8*1024*1024) throw new Error('Each photograph must be smaller than 8 MB.');
+    }
+
+    const imageUrls=[];
+    for(const file of files) {
+      const ext=(file.name.split('.').pop()||'jpg').replace(/[^a-zA-Z0-9]/g,'');
+      const path=currentUser.id+'/'+crypto.randomUUID()+'.'+ext;
+      const {error:uploadError}=await db.storage.from('car-photos')
+        .upload(path,file,{cacheControl:'3600',upsert:false});
+      if(uploadError) throw uploadError;
+
+      const {data}=db.storage.from('car-photos').getPublicUrl(path);
+      imageUrls.push(data.publicUrl);
+    }
+
+    const listing={
+      owner_id:currentUser.id,
+      make:document.getElementById('make').value.trim(),
+      model:document.getElementById('model').value.trim(),
+      year:Number(document.getElementById('year').value),
+      price:Number(document.getElementById('price').value),
+      currency:document.getElementById('currency').value,
+      country:document.getElementById('country').value.trim(),
+      mileage:document.getElementById('mileage').value
+        ?Number(document.getElementById('mileage').value):null,
+      category:document.getElementById('category').value,
+      description:document.getElementById('description').value.trim(),
+      image_urls:imageUrls,
+      status:'pending'
+    };
+
+    const {error}=await db.from('car_listings').insert(listing);
+    if(error) throw error;
+
+    document.getElementById('carForm').reset();
+    message('Your automobile has been submitted for administrator approval.');
+    goTo('cars');
+    await loadCars();
+  } catch(error) {
+    message('Submission error: '+error.message);
+  } finally {
+    button.disabled=false;
+    button.textContent='SUBMIT FOR APPROVAL';
+  }
+}
+
+async function loadAdmin() {
+  if(!isAdmin) {
+    message('Administrator access required.');
+    goTo('cars');
+    return;
+  }
+
+  const pending=document.getElementById('pendingListings');
+  const published=document.getElementById('publishedListings');
+  pending.textContent='Loading...';
+  published.textContent='Loading...';
+
+  const {data,error}=await db.from('car_listings')
+    .select('*').order('created_at',{ascending:false});
+
+  if(error) {
+    pending.textContent='Unable to load listings: '+error.message;
+    return;
+  }
+
+  const all=data||[];
+  const pendingCars=all.filter(c=>c.status==='pending');
+  const publishedCars=all.filter(c=>c.status==='published');
+
+  pending.innerHTML=pendingCars.length?pendingCars.map(adminCard).join(''):
+    '<div class="empty">No pending listings.</div>';
+
+  published.innerHTML=publishedCars.length?publishedCars.map(adminCard).join(''):
+    '<div class="empty">No published listings yet.</div>';
+}
+
+function adminCard(car) {
+  const image=car.image_urls?.[0]||
+    'https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=500&q=80';
+  return `
+  <div class="admin-row">
+    <img src="${safe(image)}" alt="">
+    <div>
+      <h3>${safe(car.make)} ${safe(car.model)} (${safe(car.year)})</h3>
+      <div class="meta">${safe(car.country)} · ${safe(car.price)} ${safe(car.currency)}
+      · ${safe(car.category)}</div>
+      <div class="meta">${safe(car.description||'No description provided.')}</div>
+      <div class="status">STATUS: ${safe(car.status.toUpperCase())}</div>
+      <div class="actions">
+        ${car.status==='pending'?`
+          <button class="success" onclick="changeStatus('${car.id}','published')">APPROVE</button>
+          <button class="danger" onclick="changeStatus('${car.id}','rejected')">REJECT</button>
+        `:''}
+        ${car.status==='published'?`
+          <button class="danger" onclick="changeStatus('${car.id}','sold')">MARK AS SOLD</button>
+        `:''}
+      </div>
+    </div>
+  </div>`;
+}
+
+async function changeStatus(id,status) {
+  if(!isAdmin || !currentUser) return message('Administrator access required.');
+  if(!confirm('Are you sure you want to set this listing to '+status+'?')) return;
+
+  const {error}=await db.from('car_listings')
+    .update({status})
+    .eq('id',id);
+
+  if(error) return message('Update failed: '+error.message);
+
+  message('Listing status updated.');
+  await loadAdmin();
+  await loadCars();
+}
+
+document.getElementById('carForm').addEventListener('submit',submitCar);
+
+db.auth.onAuthStateChange(async (event,session)=>{
+  if(event==='SIGNED_IN' || event==='SIGNED_OUT' || event==='INITIAL_SESSION') {
+    currentUser=session?.user||null;
+    await checkAdmin();
+    updateNavigation();
+    await loadCars();
+  }
 });
-renderCars();
+
+async function start() {
+  await checkSession();
+  await loadCars();
+}
+
+start();
 </script>
 </body>
 </html>
